@@ -1,0 +1,71 @@
+{% extends "tracker/base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' %}">← Dashboard</a>
+<div class="spread">
+  <h1>{{ project.title }}</h1>
+  <div class="badges"><span class="pill {{ project.status }}">{{ project.get_status_display }}</span>
+    {% if stalled %}<span class="pill warn">Stalled</span>{% endif %}
+  </div>
+</div>
+<p><a href="https://github.com/{{ project.repo_full_name }}" target="_blank" rel="noopener">{{ project.repo_full_name }}</a> &nbsp; · &nbsp; Deadline {{ project.deadline|date:"j M Y, H:i" }} PKT</p>
+{% if error %}
+  <div class="note error">{{ error }} Saved results are unchanged.</div>
+  <a class="btn" href="{% url 'detail' project.pk %}">Try again</a>
+{% else %}
+  <div class="stats triple">
+    <section><span>Total commits</span><b>{{ total }}</b></section>
+    <section><span>Commits in 7 days</span><b>{{ week }}</b></section>
+    <section><span>Last commit</span><b class="timestamp">{{ last|date:"j M Y, H:i"|default:"No commits" }}</b></section>
+  </div>
+  <div class="columns align">
+    <div>
+      <section>
+        <h2>Team contributions</h2>
+        {% include "tracker/shares.html" %}
+      </section>
+      <section>
+        <h2>Submission</h2>
+        {% if project.status == 'active' %}
+          {% if problems %}<ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+          {% else %}<p>All contribution rules pass. {% if last > project.deadline %}The latest commit is past the deadline. Submission will be late.{% else %}The latest commit is on time.{% endif %}</p>{% endif %}
+          <form method="post" action="{% url 'update' project.pk 'submit' %}">{% csrf_token %}<button>Submit project</button></form>
+        {% else %}<p>Recorded as <strong>{{ project.get_status_display }}</strong>. Submission is closed.</p>{% endif %}
+      </section>
+      <section>
+        <h2>Recent commits</h2>
+        {% for c in recent %}
+          <div class="commit"><strong>{{ c.message|truncatechars:95 }}</strong><small>{{ c.login|default:"Unlinked author" }} · {{ c.date|date:"j M Y, H:i" }}</small></div>
+        {% empty %}<p>There are no commits yet.</p>{% endfor %}
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>Checkpoints</h2>
+        {% for c in checks %}
+          <div class="line">
+            <div><strong>{{ c.point.due_date|date:"j M Y, H:i" }}</strong><small>{{ c.count }} of {{ c.point.min_commits_required }} commits</small></div>
+            {% if c.passed %}<span class="pill submitted">Passed</span>
+            {% elif c.soon %}<span class="pill due">Due soon</span>
+            {% else %}<span class="pill">Pending</span>{% endif %}
+          </div>
+        {% empty %}<p>No checkpoints yet.</p>{% endfor %}
+        {% if checks and project.status == 'active' %}
+          <form method="post" action="{% url 'update' project.pk 'check' %}">{% csrf_token %}
+            <button class="secondary">Save checkpoint results</button></form>
+        {% endif %}
+      </section>
+      {% if project.status == 'active' %}
+        <section>
+          <h2>Add checkpoint</h2>
+          <p>Choose a time after the previous checkpoint and before the deadline. All times are in PKT.</p>
+          <form method="post" action="{% url 'update' project.pk 'checkpoint' %}">
+            {% csrf_token %}{% include "tracker/fields.html" %}
+            <button>Add checkpoint</button>
+          </form>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

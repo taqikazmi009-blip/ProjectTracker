@@ -1,0 +1,12 @@
+.venv/
+*.sqlite3
+__pycache__/
+*.py[cod]
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+.vscode/

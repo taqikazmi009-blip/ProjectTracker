@@ -1,0 +1,22 @@
+{% extends "tracker/base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<p class="eyebrow">Team setup</p>
+<h1>Students</h1>
+<p>Use each student’s exact GitHub login so their commits can be matched.</p>
+<div class="grid">
+  <section>
+    <h2>Add a student</h2>
+    <form method="post">{% csrf_token %}{% include "tracker/fields.html" %}
+      <button type="submit">Save student</button>
+    </form>
+  </section>
+  <section>
+    <h2>Registered students <span class="pill">{{ students|length }}</span></h2>
+    {% for student in students %}
+      <div class="line"><div><strong>{{ student.name }}</strong><small>{{ student.roll_no }}</small></div><code>@{{ student.github_username }}</code></div>
+    {% empty %}<p>Start by adding the leader and one teammate.</p>{% endfor %}
+    {% if students|length >= 2 %}<a class="forward" href="{% url 'create' %}">Create a project →</a>{% endif %}
+  </section>
+</div>
+{% endblock %}

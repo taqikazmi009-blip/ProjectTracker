@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Project Tracker</title>
+  <link rel="stylesheet" href="{% static 'tracker/style.css' %}">
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="#12584e"/>
+        <path d="M9 24V16 M17 24V10 M25 24V6" fill="none" stroke="#bff4cc" stroke-width="4" stroke-linecap="round"/>
+      </svg>Project Tracker
+    </a>
+    <a {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'dashboard' %}">Dashboard</a>
+    <a {% if request.resolver_match.url_name == 'students' %}aria-current="page"{% endif %} href="{% url 'students' %}">Students</a>
+    <a class="btn" href="{% url 'create' %}">+ New project</a>
+  </nav>
+</header>
+<main class="wrap">
+  {% for message in messages %}<div role="status" class="note {{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap">CS-371L &nbsp; / &nbsp; BSCS-5B <span>Pakistan time (PKT) &nbsp; · &nbsp; GitHub data cached for 10 minutes</span></footer>
+</body>
+</html>
