@@ -1,20 +1,38 @@
 {% extends "tracker/base.html" %}
 {% block title %}New project{% endblock %}
-{% block content %}
-<div class="narrow">
+{% block page_class %}new-page{% endblock %}
+{% block heading %}
   <p class="eyebrow">Project setup</p>
   <h1>New project</h1>
-  <p>Choose one leader and one or two teammates. Each student can have one active project.</p>
+  <p class="intro">Choose one leader and one or two teammates. Each student can have one active project.</p>
+{% endblock %}
+{% block content %}
   {% if ready %}
-    <section>
-      <form method="post">{% csrf_token %}{% include "tracker/fields.html" %}
+    <form class="panel project-form" method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <h2><svg aria-hidden="true"><use href="#folder"/></svg>Project details</h2>
+      <div class="field-pair">
+        {% include "tracker/fields.html" with field=form.title %}
+        {% include "tracker/fields.html" with field=form.repo_full_name %}
+      </div>
+      {% include "tracker/fields.html" with field=form.deadline %}
+      <h2 class="team-title"><svg aria-hidden="true"><use href="#team"/></svg>Project team</h2>
+      {% include "tracker/fields.html" with field=form.leader %}
+      <div class="field-pair">
+        {% include "tracker/fields.html" with field=form.member %}
+        {% include "tracker/fields.html" with field=form.third %}
+      </div>
+      <div class="actions">
         <button type="submit">Create project</button>
-        <a class="cancel" href="{% url 'dashboard' %}">Cancel</a>
-      </form>
-    </section>
+        <a href="{% url 'dashboard' %}">Cancel</a>
+      </div>
+    </form>
   {% else %}
-    <section><h2>Add your team first</h2><p>Register at least two students to create a project.</p>
-      <a class="btn" href="{% url 'students' %}">Add students</a></section>
+    <section class="panel setup">
+      <h2><svg aria-hidden="true"><use href="#team"/></svg>Add your team first</h2>
+      <p>Register at least two students to create a project.</p>
+      <a class="button" href="{% url 'students' %}">Add students</a>
+    </section>
   {% endif %}
-</div>
 {% endblock %}

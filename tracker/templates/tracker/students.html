@@ -1,22 +1,36 @@
 {% extends "tracker/base.html" %}
 {% block title %}Students{% endblock %}
+{% block heading %}
+  <p class="eyebrow">Team setup</p>
+  <h1>Students</h1>
+  <p class="intro">Use each student’s exact GitHub login so their commits can be matched.</p>
+{% endblock %}
 {% block content %}
-<p class="eyebrow">Team setup</p>
-<h1>Students</h1>
-<p>Use each student’s exact GitHub login so their commits can be matched.</p>
-<div class="grid">
-  <section>
-    <h2>Add a student</h2>
-    <form method="post">{% csrf_token %}{% include "tracker/fields.html" %}
+<div class="student-layout">
+  <section class="panel">
+    <h2><svg aria-hidden="true"><use href="#student-plus"/></svg>Add a student</h2>
+    <form method="post" class="student-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% include "tracker/fields.html" with field=field %}
+      {% endfor %}
       <button type="submit">Save student</button>
     </form>
   </section>
-  <section>
-    <h2>Registered students <span class="pill">{{ students|length }}</span></h2>
+  <section class="panel student-list">
+    <h2><svg aria-hidden="true"><use href="#team"/></svg>Registered students <span class="count">{{ students|length }}</span></h2>
     {% for student in students %}
-      <div class="line"><div><strong>{{ student.name }}</strong><small>{{ student.roll_no }}</small></div><code>@{{ student.github_username }}</code></div>
-    {% empty %}<p>Start by adding the leader and one teammate.</p>{% endfor %}
-    {% if students|length >= 2 %}<a class="forward" href="{% url 'create' %}">Create a project →</a>{% endif %}
+      <div class="student-row">
+        <div><strong>{{ student.name }}</strong><small>{{ student.roll_no }}</small></div>
+        <span>@{{ student.github_username }}</span>
+      </div>
+    {% empty %}
+      <p class="inset">Start by adding the leader and one teammate.</p>
+    {% endfor %}
+    {% if students|length >= 2 %}
+      <div class="create-next"><a class="inline-link" href="{% url 'create' %}">Create a project <svg aria-hidden="true"><use href="#right"/></svg></a></div>
+    {% endif %}
   </section>
 </div>
 {% endblock %}

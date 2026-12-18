@@ -1,56 +1,74 @@
 {% extends "tracker/base.html" %}
+{% block page_class %}dashboard{% endblock %}
+{% block heading %}
+  <p class="eyebrow">GitHub activity</p>
+  <h1>Project dashboard</h1>
+{% endblock %}
 {% block content %}
-<p class="eyebrow">GitHub activity</p>
-<h1>Project dashboard</h1>
-<div class="stats">
-  <section><span>Projects</span><b>{{ rows|length }}</b></section>
-  <section><span>Students</span><b>{{ students }}</b></section>
-  <section><span>Stalled projects</span><b>{{ stalled|length }}</b></section>
-  <section><span>Due within 3 days</span><b>{{ due|length }}</b></section>
-</div>
-{% if first %}
-  <div class="priority spread">
-    <div><p class="eyebrow">Check first</p><h2>{{ first.title }}</h2>
-    <span>No commits in 7 days. Earliest stalled deadline is {{ first.deadline|date:"j M Y, H:i" }}.</span></div>
-    <a class="btn" href="{% url 'detail' first.pk %}">Review project →</a>
-  </div>
-{% endif %}
-{% if rows %}
-  <h2 class="label">All projects <small>By deadline</small></h2>
-  {% for row in rows %}
-    <section class="project">
-      <div class="spread">
-        <div>
-          <h2><a href="{% url 'detail' row.project.pk %}">{{ row.project.title }}</a></h2>
-          <code>{{ row.project.repo_full_name }}</code>
-        </div>
-        <div class="badges">
-          <span class="pill {{ row.project.status }}">{{ row.project.get_status_display }}</span>
-          {% if row.stalled %}<span class="pill warn">Stalled</span>{% endif %}
-          {% if row.soon %}<span class="pill due">Checkpoint due</span>{% endif %}
-        </div>
+  <dl class="stats">
+    <div><dt><svg aria-hidden="true"><use href="#folder"/></svg>Projects</dt><dd>{{ rows|length }}</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#team"/></svg>Students</dt><dd>{{ students }}</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#warning"/></svg>Stalled projects</dt><dd>{{ stalled|length }}</dd></div>
+    <div><dt><svg aria-hidden="true"><use href="#calendar"/></svg>Due within 3 days</dt><dd>{{ due|length }}</dd></div>
+  </dl>
+  {% if first %}
+    <aside class="panel priority">
+      <div>
+        <p class="eyebrow">Check first</p>
+        <h2>{{ first.title }}</h2>
+        <p>No commits in 7 days. Earliest stalled deadline is {{ first.deadline|date:"j M Y, H:i" }} PKT.</p>
       </div>
-      {% if row.error %}<div class="note error">{{ row.error }} Activity unknown. Excluded from alerts.</div>
-      {% else %}
-        <div class="columns">
+      <a class="button" href="{% url 'detail' first.pk %}">Review project <svg aria-hidden="true"><use href="#right"/></svg></a>
+    </aside>
+  {% endif %}
+  {% if rows %}
+    <div class="section-heading">
+      <h2>All projects</h2>
+      <span><svg aria-hidden="true"><use href="#calendar"/></svg>By deadline</span>
+    </div>
+    {% for row in rows %}
+      <article class="panel project">
+        <div class="project-heading">
           <div>
-            <div class="line">Commits in 7 days <strong>{{ row.week }}</strong></div>
-            <div class="line">Last commit <strong>{{ row.last|date:"j M Y, H:i"|default:"No commits" }}</strong></div>
-            <div class="line">Deadline <strong>{{ row.project.deadline|date:"j M Y, H:i" }}</strong></div>
+            <h3><svg aria-hidden="true"><use href="#folder"/></svg><a href="{% url 'detail' row.project.pk %}">{{ row.project.title }}</a></h3>
+            <span class="repo"><svg aria-hidden="true"><use href="#book"/></svg>{{ row.project.repo_full_name }}</span>
           </div>
-          <div>{% include "tracker/shares.html" with members=row.members total=row.total others=row.others %}</div>
+          <div class="badges">
+            <span class="pill {{ row.project.status }}">{{ row.project.get_status_display }}</span>
+            {% if row.stalled %}<span class="pill warn">Stalled</span>{% endif %}
+            {% if row.soon %}<span class="pill due">Checkpoint due</span>{% endif %}
+          </div>
         </div>
-        {% for check in row.soon %}<div class="note due">Pending checkpoint on {{ check.point.due_date|date:"j M Y, H:i" }} · {{ check.count }} of {{ check.point.min_commits_required }} commits</div>{% endfor %}
+        {% if row.error %}
+          <p class="notice error"><svg aria-hidden="true"><use href="#warning"/></svg><span>{{ row.error }} Activity unknown. Excluded from alerts.</span></p>
+        {% else %}
+          <div class="project-summary">
+            <dl>
+              <div><dt>Commits in 7 days</dt><dd>{{ row.week }}</dd></div>
+              <div><dt>Last commit</dt><dd>{{ row.last|date:"j M Y, H:i"|default:"No commits" }}</dd></div>
+              <div><dt>Deadline</dt><dd>{{ row.project.deadline|date:"j M Y, H:i" }}</dd></div>
+            </dl>
+            {% include "tracker/shares.html" with members=row.members total=row.total others=row.others only %}
+          </div>
+          {% for check in row.soon %}
+            <p class="notice due"><svg aria-hidden="true"><use href="#calendar"/></svg>
+              <span>Pending checkpoint on {{ check.point.due_date|date:"j M Y, H:i" }} · {{ check.count }} of {{ check.point.min_commits_required }} commits</span>
+            </p>
+          {% endfor %}
+        {% endif %}
+        <a class="inline-link" href="{% url 'detail' row.project.pk %}">Open project <svg aria-hidden="true"><use href="#right"/></svg></a>
+      </article>
+    {% endfor %}
+  {% else %}
+    <section class="panel setup">
+      <h2><svg aria-hidden="true"><use href="#folder"/></svg>Start your first project</h2>
+      {% if students < 2 %}
+        <p>Add at least two students, then connect a public GitHub repository.</p>
+        <a class="button" href="{% url 'students' %}">Add students <svg aria-hidden="true"><use href="#right"/></svg></a>
+      {% else %}
+        <p>Choose a team and connect their repository.</p>
+        <a class="button" href="{% url 'create' %}">Create a project <svg aria-hidden="true"><use href="#right"/></svg></a>
       {% endif %}
-      <a class="forward" href="{% url 'detail' row.project.pk %}">Open project →</a>
     </section>
-  {% endfor %}
-{% else %}
-  <section class="empty"><h2>Start your first project</h2>
-    {% if students < 2 %}<p>Add at least two students, then connect a public GitHub repository.</p>
-      <a class="btn" href="{% url 'students' %}">Add students →</a>
-    {% else %}<p>Your students are registered. Choose a team and connect their repository.</p>
-      <a class="btn" href="{% url 'create' %}">Create a project →</a>{% endif %}
-  </section>
-{% endif %}
+  {% endif %}
 {% endblock %}

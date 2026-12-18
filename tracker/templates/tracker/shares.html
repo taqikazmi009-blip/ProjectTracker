@@ -1,9 +1,14 @@
-{% for m in members %}
-  <div class="share">
-    <div class="spread"><div><strong>{{ m.student.name }}</strong> <span class="muted">· {{ m.role }}</span></div>
-      <span>{{ m.count }} / {{ total }} &nbsp; <b>{{ m.share|floatformat:1 }}%</b></span>
+<div class="shares">
+  {% for m in members %}
+    <div class="share">
+      <div class="share-line">
+        <div class="person"><strong>{{ m.student.name }}</strong><span>{{ m.role }}</span></div>
+        <div class="share-numbers"><span>{{ m.count }} / {{ total }}</span><strong>{{ m.share|floatformat:1 }}%</strong></div>
+      </div>
+      <progress aria-label="{{ m.student.name }} contribution" max="100" value="{{ m.share|floatformat:'2u' }}"></progress>
     </div>
-    <progress aria-label="{{ m.student.name }} contribution" max="100" value="{{ m.share|floatformat:'2u' }}"></progress>
-  </div>
-{% endfor %}
-{% if others %}<small>{{ others }} other or unlinked commit{{ others|pluralize }} included in the total.</small>{% endif %}
+  {% empty %}
+    <p class="inset">No team members yet.</p>
+  {% endfor %}
+  {% if others %}<small>{{ others }} other or unlinked commit{{ others|pluralize }} included in the total.</small>{% endif %}
+</div>
